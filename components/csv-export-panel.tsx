@@ -1,75 +1,69 @@
-"use client"
+'use client';
 
-import { Label } from "@/components/ui/label"
-
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { useToast } from "@/hooks/use-toast"
-import { Download, FileText } from "lucide-react"
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { Download, FileText } from 'lucide-react';
 
 interface ExportResult {
-  success: boolean
-  filename?: string
-  recordCount?: number
-  downloadUrl?: string
-  error?: string
+  success: boolean;
+  filename?: string;
+  recordCount?: number;
+  downloadUrl?: string;
+  error?: string;
 }
 
 export function CsvExportPanel() {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [exportResult, setExportResult] = useState<ExportResult | null>(null)
-  const [filters, setFilters] = useState({
-    limit: "1000",
-  })
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [exportResult, setExportResult] = useState<ExportResult | null>(null);
 
   const exportToCsv = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch("/api/export-embedding-csv", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filters }),
-      })
+      const response = await fetch('/api/export-embedding-csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
 
-      const result = await response.json()
+      const result = await response.json();
 
       if (result.success) {
-        setExportResult(result)
+        setExportResult(result);
         toast({
-          title: "Export Successful",
+          title: 'Export Successful',
           description: `Exported ${result.recordCount} records to CSV`,
-        })
+        });
       } else {
         toast({
-          title: "Export Failed",
+          title: 'Export Failed',
           description: result.error,
-          variant: "destructive",
-        })
+          variant: 'destructive',
+        });
       }
     } catch (error) {
       toast({
-        title: "Export Error",
-        description: "Failed to export embedding data",
-        variant: "destructive",
-      })
+        title: 'Export Error',
+        description: 'Failed to export embedding data',
+        variant: 'destructive',
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const downloadCsv = () => {
     if (exportResult?.downloadUrl) {
-      const link = document.createElement("a")
-      link.href = exportResult.downloadUrl
-      link.download = exportResult.filename || "embeddings.csv"
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      const link = document.createElement('a');
+      link.href = exportResult.downloadUrl;
+      link.download = exportResult.filename || 'embeddings.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -79,28 +73,14 @@ export function CsvExportPanel() {
             <FileText className="w-5 h-5 text-blue-600" />
             CSV Export Configuration
           </CardTitle>
-          <CardDescription>
-            Export embedding table data (ID, collection_id, embedding, documents, cmetadata) with collection UUIDs
-          </CardDescription>
+          <CardDescription></CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="limit">Record Limit</Label>
-              <Input
-                id="limit"
-                value={filters.limit}
-                onChange={(e) => setFilters((prev) => ({ ...prev, limit: e.target.value }))}
-                placeholder="1000"
-                type="number"
-              />
-            </div>
-            <div className="flex items-end">
-              <Button onClick={exportToCsv} disabled={loading} className="w-full">
-                <Download className="w-4 h-4 mr-2" />
-                {loading ? "Exporting..." : "Export to CSV"}
-              </Button>
-            </div>
+          <div className="flex justify-center">
+            <Button onClick={exportToCsv} disabled={loading} className="w-full max-w-md">
+              <Download className="w-4 h-4 mr-2" />
+              {loading ? 'Exporting...' : 'Export All Records to CSV'}
+            </Button>
           </div>
 
           {exportResult && exportResult.success && (
@@ -122,5 +102,5 @@ export function CsvExportPanel() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
